@@ -1,4 +1,6 @@
+require('dotenv').config();
 const path = require('path');
+const { DefinePlugin } = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
@@ -54,7 +56,7 @@ module.exports = {
               presets: [
                 '@babel/preset-env',
                 '@babel/preset-typescript',
-                '@babel/preset-react',
+                ['@babel/preset-react', { runtime: 'automatic' }],
               ]
             }
           },
@@ -77,6 +79,12 @@ module.exports = {
     ]
   },
   plugins: [
+    // Only public values may be exposed to the browser bundle.
+    // NEVER add SUPABASE_SERVICE_ROLE_KEY here.
+    new DefinePlugin({
+      SUPABASE_URL: JSON.stringify(process.env.SUPABASE_URL ?? ''),
+      SUPABASE_ANON_KEY: JSON.stringify(process.env.SUPABASE_ANON_KEY ?? ''),
+    }),
     new BundleAnalyzerPlugin({
       analyzerMode: 'disabled',
     }),
